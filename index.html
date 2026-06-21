@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고려대학교 대동제 재학생존 좌석 예매 시스템</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Outfit:wght@400;600;800&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <!-- Style Sheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Uncaught Error Console for Easy Debugging -->
+    <script>
+        window.addEventListener('error', function(e) {
+            var errDiv = document.getElementById('debug-error-console');
+            if (!errDiv) {
+                errDiv = document.createElement('div');
+                errDiv.id = 'debug-error-console';
+                errDiv.style.position = 'fixed';
+                errDiv.style.top = '10px';
+                errDiv.style.left = '10px';
+                errDiv.style.right = '10px';
+                errDiv.style.backgroundColor = '#ffe4e6';
+                errDiv.style.color = '#9f1239';
+                errDiv.style.border = '2px solid #f43f5e';
+                errDiv.style.padding = '15px';
+                errDiv.style.borderRadius = '10px';
+                errDiv.style.zIndex = '999999';
+                errDiv.style.fontFamily = 'monospace';
+                errDiv.style.fontSize = '13px';
+                errDiv.style.lineHeight = '1.5';
+                errDiv.style.boxShadow = '0 10px 25px rgba(0,0,0,0.5)';
+                errDiv.style.whiteSpace = 'pre-wrap';
+                
+                // Add Close Button
+                var closeBtn = document.createElement('button');
+                closeBtn.innerText = '✕ 닫기';
+                closeBtn.style.float = 'right';
+                closeBtn.style.background = '#f43f5e';
+                closeBtn.style.color = 'white';
+                closeBtn.style.border = 'none';
+                closeBtn.style.padding = '3px 8px';
+                closeBtn.style.borderRadius = '4px';
+                closeBtn.style.cursor = 'pointer';
+                closeBtn.onclick = function() { errDiv.style.display = 'none'; };
+                errDiv.appendChild(closeBtn);
+                
+                var title = document.createElement('div');
+                title.innerText = '🚨 브라우저 스크립트 실행 오류 감지:';
+                title.style.fontWeight = 'bold';
+                title.style.marginBottom = '5px';
+                errDiv.appendChild(title);
+                
+                var msgSpan = document.createElement('span');
+                msgSpan.id = 'debug-error-message';
+                errDiv.appendChild(msgSpan);
+                
+                document.body.appendChild(errDiv);
+            }
+            var msgSpan = document.getElementById('debug-error-message');
+            msgSpan.innerText += '\n• ' + e.message + ' (' + e.filename.split('/').pop() + ':' + e.lineno + ')';
+        });
+    </script>
+</head>
+<body>
+    <!-- Premium Backdrop Glows -->
+    <div class="glow-bg glow-1"></div>
+    <div class="glow-bg glow-2"></div>
+
+    <!-- App Wrapper -->
+    <div class="app-container">
+        
+        <!-- Header -->
+        <header id="main-header" class="hidden">
+            <div class="header-inner">
+                <div class="logo">
+                    <span class="logo-text">KOREA UNIVERSITY</span>
+                    <span class="sub-logo">IPSILENTI V2.0</span>
+                </div>
+                <nav class="nav-menu">
+                    <button id="nav-btn-book" class="nav-item active">실시간 예매</button>
+                    <button id="nav-btn-my" class="nav-item">내 예약 티켓</button>
+                    <button id="nav-btn-admin" class="nav-item admin-badge">스태프 모드</button>
+                </nav>
+                <div class="user-profile">
+                    <span id="user-info-text" class="user-info">학번: 2026130544</span>
+                    <button id="btn-logout" class="btn btn-outline btn-sm">로그아웃</button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            
+            <!-- 1. Authentication Screen -->
+            <section id="screen-auth" class="screen active">
+                <div class="auth-card glass">
+                    <div class="auth-header">
+                        <div class="ku-emblem"></div>
+                        <h1>재학생존 티켓 예매</h1>
+                        <p class="auth-subtitle">고려대학교 대동제 재학생존 좌석 예약 서비스</p>
+                    </div>
+                    
+                    <div id="auth-error-banner" class="error-banner hidden">
+                        <span class="error-icon">⚠️</span>
+                        <span id="auth-error-msg">인증 정보가 일치하지 않습니다.</span>
+                    </div>
+
+                    <form id="auth-form" onsubmit="return false;">
+                        <div class="form-group">
+                            <label for="input-student-id">학번 (Student ID)</label>
+                            <input type="text" id="input-student-id" placeholder="학번 10자리를 입력하세요" autocomplete="username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="input-password">비밀번호 (Password)</label>
+                            <input type="password" id="input-password" placeholder="비밀번호를 입력하세요" autocomplete="current-password" required>
+                        </div>
+                        <button type="submit" id="btn-login" class="btn btn-primary btn-block">
+                            <span>재학생 인증 및 로그인</span>
+                            <div class="btn-shine"></div>
+                        </button>
+                    </form>
+                    
+                    <div class="auth-footer">
+                        <p class="tip-title">💡 시뮬레이션 로그인 안내 (화이트리스트)</p>
+                        <div class="whitelist-box">
+                            <p>임의의 테스트 계정으로 바로 로그인하실 수 있습니다.</p>
+                            <ul>
+                                <li>학번: <code>2026130544</code> (비밀번호: 자유)</li>
+                                <li>학번: <code>2026130123</code> (비밀번호: 자유)</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 2. Performance & Area Selection Screen -->
+            <section id="screen-concerts" class="screen hidden">
+                <div class="section-title-wrapper">
+                    <h2>대동제 공연 라인업 & 잔여석</h2>
+                    <p class="subtitle">관람하고자 하는 날짜의 공연을 클릭하시면 좌석 예매로 이동합니다.</p>
+                </div>
+                
+                <div class="concerts-grid" id="concert-list-container">
+                    <!-- Dynamic rendering in app.js -->
+                </div>
+            </section>
+
+            <!-- 3. Seat Selection Grid Screen -->
+            <section id="screen-seats" class="screen hidden">
+                <div class="seats-layout-wrapper">
+                    
+                    <!-- Left Sidebar / Info Panel -->
+                    <div class="seats-sidebar glass">
+                        <button id="btn-back-to-concerts" class="btn btn-link">← 공연 선택으로 돌아가기</button>
+                        
+                        <div class="selected-concert-badge">
+                            <span id="seat-concert-date" class="badge">DAY 3 - 5.22 (금)</span>
+                            <h3 id="seat-concert-title">입실렌티 지.야.의 함성</h3>
+                        </div>
+
+                        <!-- Dropdowns -->
+                        <div class="sidebar-selector">
+                            <div class="form-group">
+                                <label for="select-zone">예약 구역 선택</label>
+                                <select id="select-zone" class="select-input">
+                                    <option value="A">재학생 A구역 (무대 전면 좌측)</option>
+                                    <option value="B">재학생 B구역 (무대 전면 우측)</option>
+                                    <option value="C">재학생 C구역 (스탠딩 연장석)</option>
+                                    <option value="D">재학생 D구역 (중앙 계단석)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Seat States Legend -->
+                        <div class="legend-box">
+                            <h4>좌석 상태 구분</h4>
+                            <div class="legend-items">
+                                <div class="legend-item"><span class="color-dot dot-available"></span> 예약 가능</div>
+                                <div class="legend-item"><span class="color-dot dot-occupied"></span> 예약 완료 (선점 불가)</div>
+                                <div class="legend-item"><span class="color-dot dot-selected"></span> 내가 선택 중</div>
+                            </div>
+                        </div>
+
+                        <!-- Concurrency simulator control inside side bar -->
+                        <div class="simulation-panel">
+                            <h4>동시성 제어 시뮬레이션</h4>
+                            <label class="toggle-switch">
+                                <input type="checkbox" id="toggle-sim-collision">
+                                <span class="slider"></span>
+                                <span class="toggle-label">결제 시 좌석 선점 충돌 시뮬레이션</span>
+                            </label>
+                            <p class="sim-desc">체크 시 다른 사용자가 동일 좌석을 아주 조금 먼저 예약하여 예약에 실패하는 예외 처리를 유도합니다.</p>
+                        </div>
+                    </div>
+
+                    <!-- Right Seat Grid Area -->
+                    <div class="seats-grid-panel glass">
+                        <!-- Stage Indicator -->
+                        <div class="stage-container">
+                            <div class="stage-body">STAGE (무대 방향)</div>
+                        </div>
+
+                        <!-- Timer Banner (Temporary Seat Reservation) -->
+                        <div id="seat-timer-banner" class="timer-banner hidden">
+                            <div class="timer-content">
+                                <span class="timer-icon">⏳</span>
+                                <span class="timer-text">좌석 선점 유효시간: <strong id="countdown-timer">03:00</strong></span>
+                            </div>
+                            <div class="timer-progress-bar">
+                                <div id="timer-progress" class="timer-progress" style="width: 100%;"></div>
+                            </div>
+                            <button id="btn-force-expire-timer" class="btn btn-outline btn-xs" style="margin-left: 10px;">시간 초과 테스트</button>
+                        </div>
+
+                        <!-- Actual Seat Grid Container -->
+                        <div class="seat-grid-scroll-box">
+                            <div class="seat-grid-container" id="seat-grid">
+                                <!-- Dynamic rendering of grid seats -->
+                            </div>
+                        </div>
+
+                        <!-- Bottom Ticket Summary Area -->
+                        <div class="seats-footer">
+                            <div id="seat-selection-summary" class="selection-summary">
+                                <span class="summary-placeholder">좌석을 선택해 주십시오. (1인 최대 1매 예매 가능)</span>
+                            </div>
+                            <div class="seats-actions">
+                                <button id="btn-cancel-seat" class="btn btn-outline" disabled>선택 취소</button>
+                                <button id="btn-confirm-booking" class="btn btn-primary" disabled>
+                                    <span>예약 최종 확정</span>
+                                    <div class="btn-shine"></div>
+                                </button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Mobile Ticket / My Reservations Screen -->
+            <section id="screen-ticket" class="screen hidden">
+                <div class="ticket-screen-container">
+                    <div class="section-title-wrapper">
+                        <h2>나의 모바일 예약 확인증</h2>
+                        <p class="subtitle">현장 대동제 재학생존 입장 시 아래 모바일 티켓(QR 코드)을 제시하십시오.</p>
+                    </div>
+
+                    <!-- The Ticket Layout -->
+                    <div class="ticket-wrapper">
+                        <div class="ticket-body glass">
+                            <!-- Tiger Crest watermark background -->
+                            <div class="ticket-watermark"></div>
+                            
+                            <div class="ticket-header">
+                                <div class="ticket-logo">KOREA UNIVERSITY</div>
+                                <span id="ticket-status-badge" class="ticket-badge badge-success">예약 확정</span>
+                            </div>
+                            
+                            <div class="ticket-divider-top"></div>
+
+                            <div class="ticket-details">
+                                <h3 id="ticket-concert-name">입실렌티 지.야.의 함성</h3>
+                                
+                                <div class="detail-grid">
+                                    <div class="detail-item">
+                                        <span class="label">예약자 학번</span>
+                                        <span id="ticket-student-id" class="value">2026130544</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="label">공연 일자</span>
+                                        <span id="ticket-date" class="value">2026년 5월 22일 (금)</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="label">구역</span>
+                                        <span id="ticket-zone" class="value">A구역</span>
+                                    </div>
+                                    <div class="detail-item">
+                                        <span class="label">좌석 번호</span>
+                                        <span id="ticket-seat-no" class="value">45번</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="ticket-divider-bottom">
+                                <div class="notch left"></div>
+                                <div class="notch right"></div>
+                            </div>
+
+                            <div class="ticket-qr-area">
+                                <div class="qr-container-box">
+                                    <!-- Dynamic SVG QR Code will be rendered here -->
+                                    <div id="ticket-qr-code" class="qr-code-svg"></div>
+                                    <div class="qr-scanning-line"></div>
+                                </div>
+                                <p class="qr-info">입장 관리자 스캔 확인용 고유 QR 코드</p>
+                                <div class="ticket-id-tag">티켓 고유 ID: <span id="ticket-uid">KU-20260522-824FA3</span></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="ticket-actions">
+                        <button id="btn-cancel-reservation" class="btn btn-danger btn-outline">
+                            예약 취소 (예약 좌석 반환)
+                        </button>
+                        <button id="btn-go-to-booking" class="btn btn-primary">
+                            공연 정보 목록으로 가기
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. Staff/Admin Entry Verification Screen -->
+            <section id="screen-admin" class="screen hidden">
+                <div class="admin-container">
+                    <div class="section-title-wrapper">
+                        <h2>대동제 재학생존 입장 관리자 패널</h2>
+                        <p class="subtitle">현장 스태프가 입장하는 학생의 모바일 티켓을 검증하고 입장 처리하는 화면입니다.</p>
+                    </div>
+
+                    <div class="admin-grid">
+                        <!-- Admin Control Panel (Mock Scanner / Input) -->
+                        <div class="admin-card glass">
+                            <h3>티켓 스캔 및 수동 조회</h3>
+                            <p class="admin-card-desc">학생이 보여준 QR 코드 값 또는 학번을 직접 입력하여 조회할 수 있습니다.</p>
+                            
+                            <div class="form-group" style="margin-top: 15px;">
+                                <label for="select-mock-qr">스캔할 모바일 티켓 모의 선택</label>
+                                <select id="select-mock-qr" class="select-input">
+                                    <option value="">-- 현재 발권된 티켓 선택 --</option>
+                                    <!-- Options will be added dynamically by JS -->
+                                </select>
+                            </div>
+
+                            <div class="or-divider"><span>또는</span></div>
+
+                            <div class="form-group">
+                                <label for="input-search-student-id">학번으로 조회</label>
+                                <div class="input-with-btn">
+                                    <input type="text" id="input-search-student-id" placeholder="조회할 학번 10자리 입력">
+                                    <button id="btn-admin-search" class="btn btn-primary">조회</button>
+                                </div>
+                            </div>
+                            
+                            <div class="admin-quick-stats" style="margin-top: 25px;">
+                                <h4>실시간 입장 통계</h4>
+                                <div class="stats-row">
+                                    <div class="stat-box">
+                                        <span class="stat-num" id="stat-total-bookings">0</span>
+                                        <span class="stat-label">총 예매 건수</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-num text-success" id="stat-admitted">0</span>
+                                        <span class="stat-label">입장 완료</span>
+                                    </div>
+                                    <div class="stat-box">
+                                        <span class="stat-num text-warning" id="stat-pending">0</span>
+                                        <span class="stat-label">미입장</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Scanner Result Screen -->
+                        <div class="admin-card glass scan-result-panel">
+                            <h3>티켓 검증 결과</h3>
+                            
+                            <div id="admin-result-empty" class="result-placeholder">
+                                <div class="placeholder-icon">🔍</div>
+                                <p>티켓을 스캔하거나 학번을 입력하여 조회를 시작하세요.</p>
+                            </div>
+
+                            <!-- Result Info (Hidden initially) -->
+                            <div id="admin-result-details" class="result-details hidden">
+                                
+                                <!-- Status Banner (Success, Already Used, Invalid) -->
+                                <div id="admin-status-banner" class="status-banner">
+                                    <span id="admin-status-icon" class="status-icon">✅</span>
+                                    <span id="admin-status-text" class="status-title">입장 가능 (유효한 티켓)</span>
+                                </div>
+
+                                <div class="result-details-table">
+                                    <div class="result-row">
+                                        <span class="lbl">학번</span>
+                                        <span class="val font-highlight" id="admin-val-student-id">2026130544</span>
+                                    </div>
+                                    <div class="result-row">
+                                        <span class="lbl">공연 정보</span>
+                                        <span class="val" id="admin-val-concert">입실렌티 DAY 3</span>
+                                    </div>
+                                    <div class="result-row">
+                                        <span class="lbl">좌석 정보</span>
+                                        <span class="val font-highlight" id="admin-val-seat">A구역 45번</span>
+                                    </div>
+                                    <div class="result-row">
+                                        <span class="lbl">티켓 고유 ID</span>
+                                        <span class="val" id="admin-val-uid">KU-20260522-824F</span>
+                                    </div>
+                                    <div class="result-row">
+                                        <span class="lbl">티켓 상태</span>
+                                        <span class="val status-badge" id="admin-val-status">대기 중</span>
+                                    </div>
+                                    <div class="result-row" id="admin-admit-time-row">
+                                        <span class="lbl">입장 처리 일시</span>
+                                        <span class="val text-warning" id="admin-val-admit-time">-</span>
+                                    </div>
+                                </div>
+
+                                <div class="admin-actions-area" style="margin-top: 20px;">
+                                    <button id="btn-admin-admit" class="btn btn-primary btn-block">
+                                        <span>입장 완료 처리</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modal Dialog (Reservation Cancellation Confirmation & Concurrency Alert) -->
+    <div id="modal-container" class="modal-overlay hidden">
+        <div class="modal-card glass">
+            <h3 id="modal-title">예약 취소 확인</h3>
+            <p id="modal-body">정말 취소하시겠습니까? 취소 시 재예약이 어려울 수 있습니다.</p>
+            <div class="modal-actions">
+                <button id="modal-btn-cancel" class="btn btn-outline">취소</button>
+                <button id="modal-btn-confirm" class="btn btn-danger">확인</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Script File -->
+    <script src="app.js"></script>
+</body>
+</html>
